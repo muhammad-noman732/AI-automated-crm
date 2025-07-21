@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { TrendingUp, TrendingDown, Users, Target, MessageSquare, Calendar, Phone, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLeads, useDeals, useMessages, useCalendarEvents } from "@/hooks/useSupabaseQuery";
 
 interface MetricCardProps {
   title: string;
@@ -41,13 +42,6 @@ interface Lead {
   value: string;
 }
 
-const leads: Lead[] = [
-  { id: "1", name: "Sarah Johnson", company: "TechCorp Inc", score: 95, status: "hot", lastContact: "2 hours ago", value: "$45,000" },
-  { id: "2", name: "Michael Chen", company: "Innovation Labs", score: 78, status: "warm", lastContact: "1 day ago", value: "$32,000" },
-  { id: "3", name: "Emily Davis", company: "Future Systems", score: 85, status: "hot", lastContact: "4 hours ago", value: "$58,000" },
-  { id: "4", name: "David Wilson", company: "Smart Solutions", score: 62, status: "cold", lastContact: "3 days ago", value: "$21,000" },
-];
-
 const getStatusColor = (status: Lead["status"]) => {
   switch (status) {
     case "hot": return "lead-hot";
@@ -57,6 +51,30 @@ const getStatusColor = (status: Lead["status"]) => {
 };
 
 export const Dashboard = () => {
+  const { data: leads = [] } = useLeads();
+  const { data: deals = [] } = useDeals();
+  const { data: messages = [] } = useMessages();
+  const { data: calendarEvents = [] } = useCalendarEvents();
+
+  // Calculate stats from real data
+  const stats = {
+    totalLeads: leads.length,
+    activeDeals: deals.filter(deal => ['prospecting', 'qualification', 'proposal', 'negotiation'].includes(deal.stage)).length,
+    revenue: deals.filter(deal => deal.stage === 'closed_won').reduce((sum, deal) => sum + (deal.amount || 0), 0),
+    meetings: calendarEvents.filter(event => new Date(event.start_time) >= new Date()).length
+  };
+
+  // Transform real data for lead display
+  const transformedLeads: Lead[] = leads.slice(0, 4).map(lead => ({
+    id: lead.id,
+    name: lead.contacts ? `${lead.contacts.first_name} ${lead.contacts.last_name}` : 'Unknown',
+    company: lead.company || lead.contacts?.company || 'N/A',
+    score: lead.ai_score || 0,
+    status: lead.status === 'qualified' ? 'hot' : lead.status === 'contacted' ? 'warm' : 'cold',
+    lastContact: new Date(lead.created_at).toLocaleDateString(),
+    value: `$${(lead.value || 0).toLocaleString()}`
+  }));
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -75,28 +93,28 @@ export const Dashboard = () => {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Total Leads"
-          value="2,847"
+          value={stats.totalLeads.toString()}
           change="+12% from last month"
           trend="up"
           icon={<Users className="h-4 w-4" />}
         />
         <MetricCard
-          title="Conversion Rate"
-          value="18.2%"
+          title="Active Deals"
+          value={stats.activeDeals.toString()}
           change="+3.2% from last month"
           trend="up"
           icon={<Target className="h-4 w-4" />}
         />
         <MetricCard
-          title="Active Deals"
-          value="$1.2M"
+          title="Revenue"
+          value={`$${stats.revenue.toLocaleString()}`}
           change="+8.1% from last month"
           trend="up"
           icon={<TrendingUp className="h-4 w-4" />}
         />
         <MetricCard
-          title="Response Time"
-          value="2.4h"
+          title="Meetings"
+          value={stats.meetings.toString()}
           change="-15min from last month"
           trend="up"
           icon={<MessageSquare className="h-4 w-4" />}
@@ -148,41 +166,47 @@ export const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {leads.map((lead) => (
-                <div key={lead.id} className="flex items-center justify-between p-3 border rounded-lg hover:shadow-md transition-all">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-medium text-sm">{lead.name}</h4>
-                      <Badge 
-                        variant="secondary" 
-                        className={cn("text-xs", `bg-${getStatusColor(lead.status)}/10 text-${getStatusColor(lead.status)}`)}
-                      >
-                        {lead.status.toUpperCase()}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{lead.company}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <div className="text-xs text-muted-foreground">Score: {lead.score}/100</div>
-                      <Progress value={lead.score} className="w-16 h-1" />
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-sm font-medium">{lead.value}</div>
-                    <div className="text-xs text-muted-foreground">{lead.lastContact}</div>
-                    <div className="flex gap-1 mt-1">
-                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
-                        <Phone className="h-3 w-3" />
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
-                        <Mail className="h-3 w-3" />
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
-                        <Calendar className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
+              {transformedLeads.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No leads yet. Create your first lead to get started!
                 </div>
-              ))}
+              ) : (
+                transformedLeads.map((lead) => (
+                  <div key={lead.id} className="flex items-center justify-between p-3 border rounded-lg hover:shadow-md transition-all">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h4 className="font-medium text-sm">{lead.name}</h4>
+                        <Badge 
+                          variant="secondary" 
+                          className={cn("text-xs", `bg-${getStatusColor(lead.status)}/10 text-${getStatusColor(lead.status)}`)}
+                        >
+                          {lead.status.toUpperCase()}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{lead.company}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className="text-xs text-muted-foreground">Score: {lead.score}/100</div>
+                        <Progress value={lead.score} className="w-16 h-1" />
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-medium">{lead.value}</div>
+                      <div className="text-xs text-muted-foreground">{lead.lastContact}</div>
+                      <div className="flex gap-1 mt-1">
+                        <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                          <Phone className="h-3 w-3" />
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                          <Mail className="h-3 w-3" />
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                          <Calendar className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </CardContent>
         </Card>

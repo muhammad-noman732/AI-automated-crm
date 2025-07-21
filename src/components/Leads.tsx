@@ -1,360 +1,393 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Search, 
-  Filter, 
-  Plus, 
-  Phone, 
-  Mail, 
-  Calendar, 
-  Star,
-  TrendingUp,
-  MapPin,
-  Building,
-  User,
-  Sparkles
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-
-interface Lead {
-  id: string;
-  name: string;
-  email: string;
-  company: string;
-  position: string;
-  location: string;
-  score: number;
-  status: "hot" | "warm" | "cold";
-  source: string;
-  value: string;
-  lastContact: string;
-  nextAction: string;
-  tags: string[];
-  aiInsights: string;
-}
-
-const leads: Lead[] = [
-  {
-    id: "1",
-    name: "Sarah Johnson",
-    email: "sarah.johnson@techcorp.com",
-    company: "TechCorp Inc",
-    position: "VP of Engineering",
-    location: "San Francisco, CA",
-    score: 95,
-    status: "hot",
-    source: "LinkedIn",
-    value: "$45,000",
-    lastContact: "2 hours ago",
-    nextAction: "Schedule demo call",
-    tags: ["Enterprise", "Decision Maker", "High Value"],
-    aiInsights: "300% increase in engagement. Strong buying signals detected. Recommended immediate follow-up."
-  },
-  {
-    id: "2",
-    name: "Michael Chen",
-    email: "mchen@innovationlabs.io",
-    company: "Innovation Labs",
-    position: "CTO",
-    location: "Austin, TX",
-    score: 78,
-    status: "warm",
-    source: "Email Campaign",
-    value: "$32,000",
-    lastContact: "1 day ago",
-    nextAction: "Send case study",
-    tags: ["Tech Leader", "Startup"],
-    aiInsights: "Downloaded pricing document. Shows interest in premium features. Good conversion potential."
-  },
-  {
-    id: "3",
-    name: "Emily Davis",
-    email: "emily@futuresystems.com",
-    company: "Future Systems",
-    position: "Operations Director",
-    location: "New York, NY",
-    score: 85,
-    status: "hot",
-    source: "Webinar",
-    value: "$58,000",
-    lastContact: "4 hours ago",
-    nextAction: "Proposal review",
-    tags: ["Large Enterprise", "Procurement"],
-    aiInsights: "Attended 3 webinars this month. Budget approved. Ready for proposal discussion."
-  },
-  {
-    id: "4",
-    name: "David Wilson",
-    email: "dwilson@smartsolutions.net",
-    company: "Smart Solutions",
-    position: "IT Manager",
-    location: "Chicago, IL",
-    score: 62,
-    status: "cold",
-    source: "Website",
-    value: "$21,000",
-    lastContact: "3 days ago",
-    nextAction: "Re-engagement email",
-    tags: ["Mid-Market", "Technical"],
-    aiInsights: "Low engagement recently. Suggest value-focused content to re-engage."
-  },
-  {
-    id: "5",
-    name: "Lisa Rodriguez",
-    email: "lrodriguez@digitalfirst.com",
-    company: "Digital First Co",
-    position: "Product Manager",
-    location: "Seattle, WA",
-    score: 71,
-    status: "warm",
-    source: "Referral",
-    value: "$39,000",
-    lastContact: "6 hours ago",
-    nextAction: "Product demo",
-    tags: ["Product Expert", "Referral"],
-    aiInsights: "Referred by existing customer. High trust level. Focus on product benefits."
-  }
-];
-
-const getStatusColor = (status: Lead["status"]) => {
-  switch (status) {
-    case "hot": return "bg-lead-hot/10 text-lead-hot border-lead-hot/20";
-    case "warm": return "bg-lead-warm/10 text-lead-warm border-lead-warm/20";
-    case "cold": return "bg-lead-cold/10 text-lead-cold border-lead-cold/20";
-  }
-};
-
-const LeadCard = ({ lead }: { lead: Lead }) => (
-  <Card className="hover:shadow-lg transition-all duration-300 border-l-4 border-l-primary/20">
-    <CardHeader className="pb-3">
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-            <User className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <CardTitle className="text-lg">{lead.name}</CardTitle>
-            <CardDescription className="flex items-center gap-2">
-              <Building className="h-3 w-3" />
-              {lead.position} at {lead.company}
-            </CardDescription>
-          </div>
-        </div>
-        <Badge className={cn("border", getStatusColor(lead.status))}>
-          {lead.status.toUpperCase()}
-        </Badge>
-      </div>
-    </CardHeader>
-    
-    <CardContent className="space-y-4">
-      {/* Score and Value */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Star className="h-4 w-4 text-warning" />
-          <span className="text-sm font-medium">AI Score: {lead.score}/100</span>
-          <Progress value={lead.score} className="w-20 h-2" />
-        </div>
-        <div className="text-right">
-          <div className="text-lg font-bold text-success">{lead.value}</div>
-          <div className="text-xs text-muted-foreground">Potential Value</div>
-        </div>
-      </div>
-
-      {/* Contact Info */}
-      <div className="space-y-2 text-sm">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Mail className="h-3 w-3" />
-          {lead.email}
-        </div>
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <MapPin className="h-3 w-3" />
-          {lead.location}
-        </div>
-      </div>
-
-      {/* AI Insights */}
-      <div className="p-3 bg-ai-secondary rounded-lg border border-ai-primary/20">
-        <div className="flex items-center gap-2 mb-1">
-          <Sparkles className="h-3 w-3 text-ai-primary" />
-          <span className="text-xs font-medium text-ai-primary">AI Insights</span>
-        </div>
-        <p className="text-xs text-muted-foreground">{lead.aiInsights}</p>
-      </div>
-
-      {/* Tags */}
-      <div className="flex flex-wrap gap-1">
-        {lead.tags.map((tag, index) => (
-          <Badge key={index} variant="secondary" className="text-xs">
-            {tag}
-          </Badge>
-        ))}
-      </div>
-
-      {/* Next Action */}
-      <div className="flex items-center justify-between pt-2 border-t">
-        <div>
-          <div className="text-xs text-muted-foreground">Next Action</div>
-          <div className="text-sm font-medium">{lead.nextAction}</div>
-        </div>
-        <div className="text-xs text-muted-foreground">
-          Last contact: {lead.lastContact}
-        </div>
-      </div>
-
-      {/* Actions */}
-      <div className="flex gap-2 pt-2">
-        <Button size="sm" variant="default" className="flex-1 gap-1">
-          <Phone className="h-3 w-3" />
-          Call
-        </Button>
-        <Button size="sm" variant="outline" className="flex-1 gap-1">
-          <Mail className="h-3 w-3" />
-          Email
-        </Button>
-        <Button size="sm" variant="ai" className="flex-1 gap-1">
-          <Calendar className="h-3 w-3" />
-          Schedule
-        </Button>
-      </div>
-    </CardContent>
-  </Card>
-);
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Plus, Search, Filter, Phone, Mail, Star, TrendingUp, User, Building, Calendar } from "lucide-react";
+import { useLeads, useCreateLead, useCreateContact } from "@/hooks/useSupabaseQuery";
+import { useToast } from "@/hooks/use-toast";
 
 export const Leads = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("all");
-
-  const filteredLeads = leads.filter(lead => {
-    const matchesSearch = lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         lead.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         lead.email.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesTab = activeTab === "all" || lead.status === activeTab;
-    
-    return matchesSearch && matchesTab;
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [isAddLeadOpen, setIsAddLeadOpen] = useState(false);
+  const [newLead, setNewLead] = useState({
+    title: "",
+    company: "",
+    value: "",
+    status: "new",
+    source: "",
+    notes: "",
+    priority: "medium",
+    next_action: "",
+    first_name: "",
+    last_name: "",
+    email: "",
+    phone: ""
   });
 
-  const hotLeads = leads.filter(lead => lead.status === "hot").length;
-  const warmLeads = leads.filter(lead => lead.status === "warm").length;
-  const coldLeads = leads.filter(lead => lead.status === "cold").length;
+  const { data: leads = [], isLoading } = useLeads();
+  const createLead = useCreateLead();
+  const createContact = useCreateContact();
+  const { toast } = useToast();
+
+  const handleCreateLead = async () => {
+    try {
+      // First create the contact
+      const contactData = {
+        first_name: newLead.first_name,
+        last_name: newLead.last_name,
+        email: newLead.email,
+        phone: newLead.phone,
+        company: newLead.company,
+        contact_type: 'lead'
+      };
+      
+      const contact = await createContact.mutateAsync(contactData);
+      
+      // Then create the lead
+      const leadData = {
+        title: newLead.title,
+        company: newLead.company,
+        value: newLead.value ? parseFloat(newLead.value) : null,
+        status: newLead.status,
+        source: newLead.source,
+        notes: newLead.notes,
+        priority: newLead.priority,
+        next_action: newLead.next_action,
+        contact_id: contact.id,
+        ai_score: Math.floor(Math.random() * 40) + 60 // Random AI score for demo
+      };
+      
+      await createLead.mutateAsync(leadData);
+      
+      toast({
+        title: "Success",
+        description: "Lead created successfully!",
+      });
+      
+      setIsAddLeadOpen(false);
+      setNewLead({
+        title: "",
+        company: "",
+        value: "",
+        status: "new",
+        source: "",
+        notes: "",
+        priority: "medium",
+        next_action: "",
+        first_name: "",
+        last_name: "",
+        email: "",
+        phone: ""
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to create lead. Please try again.",
+      });
+    }
+  };
+
+  const filteredLeads = leads.filter(lead => {
+    const contactName = lead.contacts ? `${lead.contacts.first_name} ${lead.contacts.last_name}` : '';
+    const matchesSearch = contactName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (lead.company || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (lead.contacts?.email || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-start">
+      <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Leads Management</h1>
-          <p className="text-muted-foreground">AI-powered lead scoring and insights</p>
+          <h1 className="text-3xl font-bold text-foreground">Leads</h1>
+          <p className="text-muted-foreground">Manage and track your potential customers</p>
         </div>
-        <Button variant="gradient" className="gap-2">
-          <Plus className="h-4 w-4" />
-          Add Lead
-        </Button>
+        <Dialog open={isAddLeadOpen} onOpenChange={setIsAddLeadOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Lead
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Add New Lead</DialogTitle>
+              <DialogDescription>
+                Create a new lead entry with contact information and details.
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="title">Lead Title</Label>
+                <Input 
+                  id="title" 
+                  placeholder="Software Implementation Project"
+                  value={newLead.title}
+                  onChange={(e) => setNewLead({ ...newLead, title: e.target.value })}
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="first_name">First Name</Label>
+                  <Input 
+                    id="first_name" 
+                    placeholder="John"
+                    value={newLead.first_name}
+                    onChange={(e) => setNewLead({ ...newLead, first_name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="last_name">Last Name</Label>
+                  <Input 
+                    id="last_name" 
+                    placeholder="Doe"
+                    value={newLead.last_name}
+                    onChange={(e) => setNewLead({ ...newLead, last_name: e.target.value })}
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="company">Company</Label>
+                <Input 
+                  id="company" 
+                  placeholder="Acme Corp"
+                  value={newLead.company}
+                  onChange={(e) => setNewLead({ ...newLead, company: e.target.value })}
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="john@acme.com"
+                    value={newLead.email}
+                    onChange={(e) => setNewLead({ ...newLead, email: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone</Label>
+                  <Input 
+                    id="phone" 
+                    placeholder="+1 (555) 123-4567"
+                    value={newLead.phone}
+                    onChange={(e) => setNewLead({ ...newLead, phone: e.target.value })}
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="value">Potential Value</Label>
+                  <Input 
+                    id="value" 
+                    type="number" 
+                    placeholder="25000"
+                    value={newLead.value}
+                    onChange={(e) => setNewLead({ ...newLead, value: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="source">Source</Label>
+                  <Select 
+                    value={newLead.source} 
+                    onValueChange={(value) => setNewLead({ ...newLead, source: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select source" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="website">Website</SelectItem>
+                      <SelectItem value="social">Social Media</SelectItem>
+                      <SelectItem value="referral">Referral</SelectItem>
+                      <SelectItem value="cold-outreach">Cold Outreach</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="notes">Notes</Label>
+                <Textarea 
+                  id="notes" 
+                  placeholder="Additional information about this lead..."
+                  value={newLead.notes}
+                  onChange={(e) => setNewLead({ ...newLead, notes: e.target.value })}
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setIsAddLeadOpen(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleCreateLead}
+                disabled={createLead.isPending || createContact.isPending}
+              >
+                {createLead.isPending || createContact.isPending ? "Creating..." : "Create Lead"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
-      {/* Search and Filters */}
+      {/* Search and Filter */}
       <div className="flex gap-4">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search leads..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-9"
+            className="pl-10"
           />
         </div>
-        <Button variant="outline" className="gap-2">
-          <Filter className="h-4 w-4" />
-          Filters
-        </Button>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="new">New</SelectItem>
+            <SelectItem value="contacted">Contacted</SelectItem>
+            <SelectItem value="qualified">Qualified</SelectItem>
+            <SelectItem value="proposal">Proposal</SelectItem>
+            <SelectItem value="negotiation">Negotiation</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Leads</p>
-                <p className="text-2xl font-bold">{leads.length}</p>
-              </div>
-              <TrendingUp className="h-8 w-8 text-primary" />
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Hot Leads</p>
-                <p className="text-2xl font-bold text-lead-hot">{hotLeads}</p>
-              </div>
-              <div className="w-8 h-8 bg-lead-hot/10 rounded-full flex items-center justify-center">
-                <div className="w-4 h-4 bg-lead-hot rounded-full"></div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Warm Leads</p>
-                <p className="text-2xl font-bold text-lead-warm">{warmLeads}</p>
-              </div>
-              <div className="w-8 h-8 bg-lead-warm/10 rounded-full flex items-center justify-center">
-                <div className="w-4 h-4 bg-lead-warm rounded-full"></div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Cold Leads</p>
-                <p className="text-2xl font-bold text-lead-cold">{coldLeads}</p>
-              </div>
-              <div className="w-8 h-8 bg-lead-cold/10 rounded-full flex items-center justify-center">
-                <div className="w-4 h-4 bg-lead-cold rounded-full"></div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="all">All Leads ({leads.length})</TabsTrigger>
-          <TabsTrigger value="hot">Hot ({hotLeads})</TabsTrigger>
-          <TabsTrigger value="warm">Warm ({warmLeads})</TabsTrigger>
-          <TabsTrigger value="cold">Cold ({coldLeads})</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value={activeTab} className="mt-6">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredLeads.map((lead) => (
-              <LeadCard key={lead.id} lead={lead} />
-            ))}
+      {/* Leads Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>All Leads</CardTitle>
+          <CardDescription>
+            A list of all your leads with AI scoring and insights.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Contact</TableHead>
+                  <TableHead>Contact Info</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Value & Source</TableHead>
+                  <TableHead>AI Score & Priority</TableHead>
+                  <TableHead>Next Action</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8">
+                      Loading leads...
+                    </TableCell>
+                  </TableRow>
+                ) : filteredLeads.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8">
+                      No leads found. Create your first lead to get started!
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredLeads.map((lead) => (
+                    <TableRow key={lead.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                            <User className="h-5 w-5 text-primary" />
+                          </div>
+                          <div>
+                            <p className="font-medium">
+                              {lead.contacts ? `${lead.contacts.first_name} ${lead.contacts.last_name}` : 'Unknown'}
+                            </p>
+                            <p className="text-sm text-muted-foreground flex items-center gap-1">
+                              <Building className="h-3 w-3" />
+                              {lead.company || lead.contacts?.company || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="space-y-1">
+                          <p className="text-sm flex items-center gap-1">
+                            <Mail className="h-3 w-3" />
+                            {lead.contacts?.email || 'N/A'}
+                          </p>
+                          <p className="text-sm text-muted-foreground flex items-center gap-1">
+                            <Phone className="h-3 w-3" />
+                            {(lead.contacts as any)?.phone || 'N/A'}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={lead.status === "qualified" ? "default" : lead.status === "contacted" ? "secondary" : "outline"}>
+                          {lead.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-right">
+                          <p className="font-medium">${(lead.value || 0).toLocaleString()}</p>
+                          <p className="text-xs text-muted-foreground">{lead.source || 'N/A'}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1">
+                            <Star className="h-3 w-3 fill-ai-primary text-ai-primary" />
+                            <span className="text-sm font-medium">{lead.ai_score || 0}</span>
+                          </div>
+                          <Badge variant={lead.priority === "high" ? "destructive" : lead.priority === "medium" ? "secondary" : "outline"} className="text-xs">
+                            {lead.priority}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          <p className="font-medium">{lead.next_action || 'No action set'}</p>
+                          <p className="text-muted-foreground flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            {new Date(lead.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="sm">
+                            <Phone className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm">
+                            <Mail className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           </div>
-          
-          {filteredLeads.length === 0 && (
-            <div className="text-center py-12">
-              <div className="text-muted-foreground mb-2">No leads found</div>
-              <p className="text-sm text-muted-foreground">Try adjusting your search or filters</p>
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+        </CardContent>
+      </Card>
     </div>
   );
 };
