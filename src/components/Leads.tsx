@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Search, Filter, Phone, Mail, Star, TrendingUp, User, Building, Calendar } from "lucide-react";
-import { useLeads, useCreateLead, useCreateContact } from "@/hooks/useSupabaseQuery";
+import { useLeads, useCreateLead, useCreateContact, useNotificationPreferences, useDeals } from "@/hooks/useSupabaseQuery";
 import { useToast } from "@/hooks/use-toast";
 
 export const Leads = () => {
@@ -35,6 +35,13 @@ export const Leads = () => {
   const createLead = useCreateLead();
   const createContact = useCreateContact();
   const { toast } = useToast();
+  const { data: notificationPrefs } = useNotificationPreferences();
+  const { data: deals = [] } = useDeals();
+
+  // Map deals by lead_id for quick lookup
+  const dealsByLeadId = Object.fromEntries(
+    (deals || []).map(deal => [deal.lead_id, deal])
+  );
 
   const handleCreateLead = async () => {
     try {
@@ -60,16 +67,17 @@ export const Leads = () => {
         notes: newLead.notes,
         priority: newLead.priority,
         next_action: newLead.next_action,
-        contact_id: contact.id,
-        ai_score: Math.floor(Math.random() * 40) + 60 // Random AI score for demo
+        contact_id: contact.id
       };
       
       await createLead.mutateAsync(leadData);
       
-      toast({
-        title: "Success",
-        description: "Lead created successfully!",
-      });
+      if (notificationPrefs?.new_lead) {
+        toast({
+          title: "Success",
+          description: "Lead created successfully!",
+        });
+      }
       
       setIsAddLeadOpen(false);
       setNewLead({
@@ -99,8 +107,11 @@ export const Leads = () => {
     const contactName = lead.contacts ? `${lead.contacts.first_name} ${lead.contacts.last_name}` : '';
     const matchesSearch = contactName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          (lead.company || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (lead.contacts?.email || '').toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+                         (lead.title || '').toLowerCase().includes(searchTerm.toLowerCase());
+    // Use deal.stage if deal exists for this lead, otherwise use lead.status
+    const deal = dealsByLeadId[lead.id];
+    const leadStatus = deal ? deal.stage : lead.status;
+    const matchesStatus = statusFilter === "all" || leadStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -119,7 +130,7 @@ export const Leads = () => {
               Add Lead
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add New Lead</DialogTitle>
               <DialogDescription>
@@ -340,8 +351,11 @@ export const Leads = () => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={lead.status === "qualified" ? "default" : lead.status === "contacted" ? "secondary" : "outline"}>
-                          {lead.status}
+                        <Badge variant={
+                          (dealsByLeadId[lead.id]?.stage === "qualified" || lead.status === "qualified") ? "default" :
+                          (dealsByLeadId[lead.id]?.stage === "contacted" || lead.status === "contacted") ? "secondary" : "outline"
+                        }>
+                          {dealsByLeadId[lead.id]?.stage || lead.status}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -351,11 +365,28 @@ export const Leads = () => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1">
+                        <div className="space-y-1">
                           <div className="flex items-center gap-1">
                             <Star className="h-3 w-3 fill-ai-primary text-ai-primary" />
                             <span className="text-sm font-medium">{lead.ai_score || 0}</span>
+                            {lead.ai_level && (
+                              <Badge 
+                                variant="outline" 
+                                className={`text-xs ${
+                                  lead.ai_level === 'Hot' ? 'bg-red-50 text-red-700 border-red-200' :
+                                  lead.ai_level === 'Warm' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                  'bg-blue-50 text-blue-700 border-blue-200'
+                                }`}
+                              >
+                                {lead.ai_level}
+                              </Badge>
+                            )}
                           </div>
+                          {lead.ai_reasoning && (
+                            <p className="text-xs text-muted-foreground truncate max-w-32" title={lead.ai_reasoning}>
+                              {lead.ai_reasoning}
+                            </p>
+                          )}
                           <Badge variant={lead.priority === "high" ? "destructive" : lead.priority === "medium" ? "secondary" : "outline"} className="text-xs">
                             {lead.priority}
                           </Badge>

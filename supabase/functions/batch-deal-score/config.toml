@@ -1,0 +1,2 @@
+[functions.batch-deal-score]
+verify_jwt = false 

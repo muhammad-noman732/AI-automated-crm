@@ -1,0 +1,2 @@
+[functions.batch-lead-score]
+verify_jwt = false
