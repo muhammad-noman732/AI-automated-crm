@@ -91,7 +91,7 @@ export const useAIOperations = () => {
     setIsScoring(true);
     try {
       const res = await fetch(
-        `https://nxfppeyhjutuaoicgaug.supabase.co/functions/v1/batch-lead-score`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/batch-lead-score`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -124,7 +124,7 @@ export const useAIOperations = () => {
     setIsScoring(true);
     try {
       const res = await fetch(
-        `https://nxfppeyhjutuaoicgaug.supabase.co/functions/v1/batch-deal-score`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/batch-deal-score`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -177,7 +177,7 @@ export const useAIOperations = () => {
     setIsScheduling(true);
     try {
       const res = await fetch(
-        `https://nxfppeyhjutuaoicgaug.supabase.co/functions/v1/schedule-call`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/schedule-call`,
         {
           method: "POST",
           headers: { 

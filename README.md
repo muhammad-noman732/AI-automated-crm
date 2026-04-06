@@ -1,73 +1,103 @@
-# Welcome to your Lovable project
+# EngageFlow Sync 🚀
 
-## Project info
+![EngageFlow Sync](https://img.shields.io/badge/Status-Active-success)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat&logo=supabase&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)
 
-**URL**: https://lovable.dev/projects/a049e6ab-1081-4c5c-9e48-892db5b85470
+**EngageFlow Sync** is a modern, AI-powered Customer Relationship Management (CRM) platform designed to streamline sales workflows. It acts as your fully automated sales assistant—handling everything from parsing data and scoring leads, to booking Google Meets and sending automated email follow-ups.
 
-## How can I edit this code?
+This project was built from the ground up to demonstrate a robust architecture involving LLM integration, Third-Party OAuth, Serverless Edge Functions, and Row Level Security.
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## 🌟 How the Features Work Under the Hood
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/a049e6ab-1081-4c5c-9e48-892db5b85470) and start prompting.
+### 1. Einstein AI Chat Assistant & Lead Scoring
+Our AI Chatbot goes far beyond simple text generation; it has full operational context of your CRM.
 
-Changes made via Lovable will be committed automatically to this repo.
+* **How it works:** When you chat with the AI (e.g. typing `"AI_LEAD_SCORING"` or pressing the Quick Action button), the React frontend calls a **Supabase Edge Function** (`/v1/batch-lead-score`).
+* **The Magic:** The Deno-based Edge Function securely fetches your leads directly from the PostgreSQL database using your authenticated Session ID. It then streams this data to a Large Language Model API (like Groq/OpenAI), instructing it to analyze contact titles, deal values, and notes to assign an intelligent `1-100` score and categorize them explicitly as `Hot`, `Warm`, or `Cold`.
+* **Streaming Responses:** Normal conversational queries hit the `/v1/ai-chat` Edge Function, which uses Server-Sent Events (SSE) to stream the text back character-by-character into the UI for a snappy, ChatGPT-like feeling.
 
-**Use your preferred IDE**
+### 2. Smart Scheduling & Google Meet Integration
+Automating the meeting booking process while avoiding calendar conflicts.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+* **How it works:** When the AI determines a hot lead needs a meeting, it triggers the `/v1/schedule-call` Edge function.
+* **Algorithm:** It looks at your upcoming `calendar_events` and automatically calculates optimal 30-minute to 1-hour time slots during standard business hours (skipping weekends).
+* **Google Integration:** When you click "Create Google Meet", the frontend uses the **Google Identity Services API**. You authorize your Google Account with specific calendar scopes. Your browser directly contacts the Google Calendar API to silently create a new event containing a dynamically generated Google Meet link.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### 3. Automated Email Drafting & Sending
+A CRM isn't complete without the ability to reach out explicitly.
 
-Follow these steps:
+* **How it works:** Once a Google Meet is generated, the React application automatically triggers the `/v1/send-meeting-email` Edge Function.
+* **The Flow:** The frontend passes the newly minted Google Meet URL, the Meeting Time, and the target Contact's Email.
+* **Delivery:** The Edge Function securely communicates with an Email Delivery Provider (like Resend or SendGrid) to dispatch a beautifully formatted HTML email directly to the prospect’s inbox, containing the calendar block and the Meet link.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+---
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## 🛠️ Technology Stack Breakdown
 
-# Step 3: Install the necessary dependencies.
-npm i
+**Frontend Application:**
+- **React (v18)** + **Vite:** High performance UI framework and bundler.
+- **TypeScript:** Ensuring strict data types across API boundaries.
+- **TailwindCSS & shadcn/ui:** Utility-first CSS and pre-built accessible Radix components.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+**Backend & Infrastructure:**
+- **Supabase PostgreSQL:** Fully relational, open-source database.
+- **Supabase Edge Functions (Deno):** Serverless architecture for handling third-party integrations securely without exposing API keys to the browser.
+- **Supabase Auth & RLS:** Row Level Security ensuring every user can only ever access their own isolated tenant CRM data.
+- **Google Cloud APIs:** OAuth 2.0 integration for Google Meet and Google Calendar integrations.
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 🚀 Getting Started Locally
 
-**Use GitHub Codespaces**
+Follow these instructions to run the application on your local machine for development.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Prerequisites
+* Node.js v18+
+* A Supabase Project Account
+* A Google Cloud Project (for Calendar API tests)
 
-## What technologies are used for this project?
+### Local Setup
 
-This project is built with:
+1. **Clone & Install**
+   ```bash
+   git clone https://github.com/muhammad-noman732/AI-automated-crm.git
+   cd AI-automated-crm
+   npm install
+   ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+2. **Environment Variables**
+   Create a `.env.local` file in the root directory:
+   ```env
+   VITE_SUPABASE_URL="https://your-project-id.supabase.co"
+   VITE_SUPABASE_ANON_KEY="your-anon-api-key"
+   ```
 
-## How can I deploy this project?
+3. **Initialize the Database Schema**
+   Download and link the Supabase CLI, log in, and push the relational architecture:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref your-project-id
+   npx supabase db push
+   ```
 
-Simply open [Lovable](https://lovable.dev/projects/a049e6ab-1081-4c5c-9e48-892db5b85470) and click on Share -> Publish.
+4. **Seed Database with Demo Data**
+   Copy the contents of `supabase/seed.sql` and run it in your Supabase SQL Editor to populate the CRM with demo contacts and deals.
 
-## Can I connect a custom domain to my Lovable project?
+5. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
 
-Yes, you can!
+---
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## 🤝 Contributing
+Contributions, issues, and feature requests are always welcome!
+Feel free to check out the issues page if you want to contribute.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+## 📄 License
+This project is open-source and available under the MIT License.

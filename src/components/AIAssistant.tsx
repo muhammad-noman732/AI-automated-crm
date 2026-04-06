@@ -131,11 +131,11 @@ export const AIAssistant = () => {
 
 **Top Scored Leads:**
 ${topLeads
-  .map(
-    (lead) =>
-      `• Lead ${lead.id.slice(0, 8)}... - Score: ${lead.score || 0}/100 (${lead.level || "Unknown"})`
-  )
-  .join("\n")}
+              .map(
+                (lead) =>
+                  `• Lead ${lead.id.slice(0, 8)}... - Score: ${lead.score || 0}/100 (${lead.level || "Unknown"})`
+              )
+              .join("\n")}
 
 Would you like me to create follow-up tasks for your hot leads?`,
           timestamp: new Date(),
@@ -213,11 +213,11 @@ Please try again or contact support if the issue persists.`,
 
 **Top Scored Deals:**
 ${topDeals
-  .map(
-    (deal) =>
-      `• Deal ${deal.id.slice(0, 8)}... - Score: ${deal.score || 0}/100 (${deal.level || "Unknown"})`
-  )
-  .join("\n")}
+              .map(
+                (deal) =>
+                  `• Deal ${deal.id.slice(0, 8)}... - Score: ${deal.score || 0}/100 (${deal.level || "Unknown"})`
+              )
+              .join("\n")}
 
 Would you like me to create follow-up tasks for your hot deals?`,
           timestamp: new Date(),
@@ -273,7 +273,7 @@ Please try again or contact support if the issue persists.`,
       try {
         const data = await handleScheduleCall();
         const { lead, contactName, timeSlots, calendarEvent, emailSent } = data;
-        
+
         // Store the scheduled call data for Google Meet creation
         setScheduledCallData({
           lead,
@@ -360,7 +360,7 @@ If the problem persists, please contact support.`,
 
       try {
         const data = await handlePrepareSummary();
-        
+
         const aiResponse: Message = {
           id: (Date.now() + 1).toString(),
           type: "ai",
@@ -411,7 +411,7 @@ ${data.insights.risks.map(risk => `• ${risk}`).join('\n')}`,
             },
           ],
         };
-        
+
         setMessages((prev) => [...prev, aiResponse]);
         setSummaryData(data);
       } catch (error: any) {
@@ -433,14 +433,14 @@ Please try again or check your data.`,
 
     // Handle other messages with real AI chat
     try {
-      const res = await fetch('https://nxfppeyhjutuaoicgaug.supabase.co/functions/v1/ai-chat', {
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           message,
-          user_id: user?.id 
+          user_id: user?.id
         }),
       });
 
@@ -461,7 +461,7 @@ Please try again or check your data.`,
         if (done) break;
 
         const chunk = decoder.decode(value);
-        
+
         // Parse Groq streaming JSON response
         const lines = chunk.split('\n');
         for (const line of lines) {
@@ -469,10 +469,10 @@ Please try again or check your data.`,
             try {
               const jsonStr = line.slice(6); // Remove 'data: ' prefix
               if (jsonStr.trim() === '[DONE]') continue;
-              
+
               const jsonData = JSON.parse(jsonStr);
               const content = jsonData.choices?.[0]?.delta?.content;
-              
+
               if (content) {
                 fullResponse += content;
                 // Update the message in real-time
@@ -562,21 +562,21 @@ Please try again or check your data.`,
           scheduledCallData={scheduledCallData}
           onMeetCreated={async (meetLink: string) => {
             setMeetingLink(meetLink);
-            
+
             // Send email with meeting link
             if (scheduledCallData?.lead?.contacts?.email) {
               console.log('📧 Sending email to:', scheduledCallData.lead.contacts.email);
               console.log('📧 Meeting link:', meetLink);
               console.log('📧 Contact name:', `${scheduledCallData.lead.contacts.first_name} ${scheduledCallData.lead.contacts.last_name}`);
-              
+
               try {
                 const emailResponse = await fetch(
-                  `https://nxfppeyhjutuaoicgaug.supabase.co/functions/v1/send-meeting-email`,
+                  `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-meeting-email`,
                   {
                     method: 'POST',
                     headers: {
                       'Content-Type': 'application/json',
-                      'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnBwZXloanV0dWFvaWNnYXVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI3MzM0ODgsImV4cCI6MjA2ODMwOTQ4OH0.SIH3XrvIQ0VwRAJxwzmo-jH7Lt7QOcL-bkGrXJU-4rU`,
+                      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
                     },
                     body: JSON.stringify({
                       toEmail: scheduledCallData.lead.contacts.email,
@@ -587,15 +587,15 @@ Please try again or check your data.`,
                     }),
                   }
                 );
-                
+
                 const emailData = await emailResponse.json();
-                console.log('✅ Email sent successfully:', emailData);
+                console.log(' Email sent successfully:', emailData);
                 console.log('📧 Email sent to:', scheduledCallData.lead.contacts.email);
               } catch (error) {
                 console.error('Failed to send email with meeting link:', error);
               }
             }
-            
+
             // Update the last message to show the meeting link
             setMessages(prev => {
               const newMessages = [...prev];
@@ -685,7 +685,7 @@ Please try again or check your data.`,
         onOpenChange={setShowSummaryModal}
         summaryData={summaryData}
       />
-      
+
 
 
     </Card>
