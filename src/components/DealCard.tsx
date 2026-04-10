@@ -28,8 +28,6 @@ const DealCard: React.FC<DealCardProps> = ({ deal, provided, snapshot }) => {
   }
 
   // Debug logs for developer tools
-  console.log('Deal:', deal.title, 'Next Action Due:', nextActionDue, 'Close Due:', closeDue, 'Final Due:', due);
-
   return (
     <div
       ref={provided?.innerRef}

@@ -50,7 +50,6 @@ function isUpcoming(dateStr: string) {
 
 export default function CalendarPage() {
   const { data: events = [], isLoading } = useCalendarEvents();
-  console.log('data in events ' , events);
   
   const { data: contacts = [] } = useContacts();
   const createCalendarEvent = useCreateCalendarEvents();
@@ -73,13 +72,6 @@ export default function CalendarPage() {
   // Filter today's and upcoming events
   const todayEvents = events.filter((event: any) => isToday(event.start_time));
   const upcomingEvents = events.filter((event: any) => isUpcoming(event.start_time));
-  console.log(`todayevents${todayEvents}`);
-  console.log(`upcomingEvents${upcomingEvents}`);
-
-  console.log('All events:', events);
-console.log('Today events:', todayEvents);
-console.log('Upcoming events:', upcomingEvents);
-
 events.forEach(e => {
   const d = new Date(e.start_time);
   const now = new Date();
@@ -124,9 +116,7 @@ console.log(new Date("2025-07-22T15:49:00")); // Local time
                 if (form.meeting_type === "google_meet" && meetLink) {
                   eventToCreate.location = meetLink;
                 }
-                console.log("Creating event:", eventToCreate);
                 const response = await createCalendarEvent.mutateAsync(eventToCreate);
-                console.log("Event creation response:", response);
                 toast({ title: "Meeting scheduled!", description: `Your meeting '${form.title}' has been added.` });
                 setIsDialogOpen(false);
                 setForm({ title: "", start_time: "", end_time: "", contact_id: "", meeting_type: "teams", location: "", description: "" });

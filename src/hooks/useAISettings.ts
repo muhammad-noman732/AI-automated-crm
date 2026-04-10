@@ -43,7 +43,6 @@ export const useAISettings = () => {
           setAiSettings(defaultAISettings);
         }
       } catch (err) {
-        console.error('Error in loadAISettings:', err);
         setError('Failed to load AI settings');
         setAiSettings(defaultAISettings);
       } finally {
@@ -69,7 +68,6 @@ export const useAISettings = () => {
       localStorage.setItem(`ai-settings-${user.id}`, JSON.stringify(updatedSettings));
       
     } catch (err) {
-      console.error('Error in updateAISetting:', err);
       setError('Failed to update AI setting');
       // Revert local state if error occurred
       setAiSettings(prev => ({ ...prev, [settingKey]: !value }));
@@ -94,7 +92,6 @@ export const useAISettings = () => {
       // Reset local state to defaults (all OFF)
       setAiSettings(defaultAISettings);
     } catch (err) {
-      console.error('Error in resetAISettings:', err);
       setError('Failed to reset AI settings');
     }
   };
@@ -118,7 +115,6 @@ export const useAISettings = () => {
         aiChatAssistant: true,
       });
     } catch (err) {
-      console.error('Error in clearAISettings:', err);
       setError('Failed to clear AI settings');
     }
   };

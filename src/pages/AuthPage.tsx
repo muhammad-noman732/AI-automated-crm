@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Mail, Lock, User, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 
 const AuthPage = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -11,68 +13,62 @@ const AuthPage = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [code, setCode] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
   const { signIn, verifyOtp, showOtpInput, mfa } = useAuth();
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
     setLoading(true);
 
     try {
-      console.log('=== LOGIN FLOW START ===');
-      console.log('Calling AuthContext signIn method...');
-      
       const result = await signIn(email, password);
       
       if (result.error) {
-        console.error('Login error:', result.error);
-        setErrorMsg(result.error.message);
+        toast.error(result.error.message || 'Login failed');
         setLoading(false);
         return;
       }
 
       if (result.mfaRequired) {
-        console.log('MFA required, OTP input should be shown by AuthContext');
+        toast.info('Two-factor authentication required');
         setLoading(false);
         return;
       }
 
       if (result.success) {
-        console.log('Login successful, navigating to dashboard');
+        toast.success('Successfully logged in!');
         navigate('/');
         setLoading(false);
       }
     } catch (err) {
-      console.error('Login error:', err);
-      setErrorMsg('Unexpected error during sign-in.');
+      toast.error('Unexpected error during sign-in.');
       setLoading(false);
     }
   };
 
-  const handleSignup = async (e) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
     setLoading(true);
 
-    // Validate passwords match
     if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match');
+      toast.error('Passwords do not match');
       setLoading(false);
       return;
     }
 
-    // Validate password strength
     if (password.length < 6) {
-      setErrorMsg('Password must be at least 6 characters long');
+      toast.error('Password must be at least 6 characters long');
       setLoading(false);
       return;
     }
 
     try {
+      const redirectUrl = import.meta.env.VITE_FRONTEND_URL 
+        ? `${import.meta.env.VITE_FRONTEND_URL}/auth` 
+        : `${window.location.origin}/auth`;
+
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -81,62 +77,53 @@ const AuthPage = () => {
             first_name: firstName,
             last_name: lastName,
           },
-          emailRedirectTo: `${window.location.origin}/auth`,
+          emailRedirectTo: redirectUrl,
         },
       });
 
       if (error) {
-        setErrorMsg(error.message);
+        toast.error(error.message);
         setLoading(false);
         return;
       }
 
       if (data.user && !data.session) {
-        // Email confirmation required
-        setErrorMsg('Please check your email for a confirmation link');
+        toast.success('Please check your email for a confirmation link');
         setLoading(false);
         return;
       }
 
       if (data.session) {
-        // Auto-confirmed, proceed to login
-        console.log('User signed up successfully');
+        toast.success('Successfully signed up!');
         navigate('/');
         setLoading(false);
       }
     } catch (err) {
-      console.error('Signup error:', err);
-      setErrorMsg('Unexpected error during sign-up.');
+      toast.error('Unexpected error during sign-up.');
       setLoading(false);
     }
   };
 
-  const handleVerifyOtp = async (e) => {
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
     setLoading(true);
 
     try {
-      console.log('=== OTP VERIFICATION START ===');
-      console.log('Calling AuthContext verifyOtp method...');
-      
-      const result = await verifyOtp(code, mfa.factorId, mfa.challengeId);
+      const result = await verifyOtp(code, mfa.factorId!, mfa.challengeId!);
       
       if (result.error) {
-        console.error('OTP verification error:', result.error);
-        setErrorMsg('Invalid OTP: ' + result.error.message);
+        toast.error('Invalid OTP: ' + result.error.message);
         setLoading(false);
         return;
       }
 
       if (result.success) {
-        console.log('OTP verification successful, navigating to dashboard');
+        toast.success('OTP verified successfully!');
         navigate('/');
         setLoading(false);
       }
     } catch (err) {
-      console.error('OTP verification error:', err);
-      setErrorMsg('Error verifying OTP. Please try again.');
+      toast.error('Error verifying OTP. Please try again.');
       setLoading(false);
     }
   };
@@ -147,7 +134,6 @@ const AuthPage = () => {
     setConfirmPassword('');
     setFirstName('');
     setLastName('');
-    setErrorMsg('');
     setCode('');
   };
 
@@ -158,54 +144,45 @@ const AuthPage = () => {
 
   if (showOtpInput) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="max-w-md w-full p-6 bg-card shadow-lg rounded-xl">
-          <h2 className="text-2xl font-bold mb-4 text-center">Two-Factor Authentication</h2>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-grid-slate-100 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] -z-10 dark:bg-grid-slate-700/25 dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0.5))]" />
+        <div className="max-w-md w-full p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl shadow-slate-200/50 dark:shadow-none rounded-3xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-12 bg-indigo-500/10 blur-3xl rounded-full -mr-10 -mt-10 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 p-12 bg-blue-500/10 blur-3xl rounded-full -ml-10 -mb-10 pointer-events-none" />
           
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <p className="text-sm text-blue-800 mb-2">
-              <strong>How to get your OTP code:</strong>
-            </p>
-            <ul className="text-xs text-blue-700 space-y-1">
-              <li>• Open your authenticator app (Google Authenticator, Authy, etc.)</li>
-              <li>• Find the entry for this account</li>
-              <li>• Enter the <strong>current 6-digit code</strong> shown in your app</li>
-              <li>• <strong>⚠️ Important:</strong> Do NOT use the setup code you used when enabling MFA</li>
-              <li>• Each code is valid for 30 seconds only</li>
-            </ul>
-          </div>
-          
-          {errorMsg && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-800">{errorMsg}</p>
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="h-16 w-16 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mb-6 shadow-inner">
+              <ShieldCheck className="w-8 h-8" />
             </div>
-          )}
-          
-          <form onSubmit={handleVerifyOtp}>
-            <input
-              type="text"
-              placeholder="6-digit OTP"
-              className="w-full p-3 mb-4 border rounded-lg text-center text-lg tracking-widest"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              maxLength={6}
-              pattern="[0-9]{6}"
-              required
-              autoFocus
-            />
-            <button
-              type="submit"
-              className="w-full bg-primary text-primary-foreground py-3 rounded-lg hover:bg-primary/90"
-              disabled={loading}
-            >
-              {loading ? 'Verifying...' : 'Verify OTP'}
-            </button>
-          </form>
-          
-          <div className="mt-4 text-center">
-            <p className="text-xs text-gray-500">
-              <strong>Need help?</strong> Make sure you're using the current code from your authenticator app, not the setup code.
+            
+            <h2 className="text-3xl font-bold mb-2 text-slate-800 dark:text-slate-100 tracking-tight text-center">Security Verification</h2>
+            <p className="text-slate-500 dark:text-slate-400 mb-8 text-center text-sm leading-relaxed">
+              Enter the 6-digit code from your authenticator app to verify it's you.
             </p>
+            
+            <form onSubmit={handleVerifyOtp} className="w-full space-y-6">
+              <div>
+                <input
+                  type="text"
+                  placeholder="000000"
+                  className="w-full h-14 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-3xl tracking-[1em] font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-600"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  required
+                  autoFocus
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/40 hover:-translate-y-0.5 disabled:opacity-70 disabled:pointer-events-none"
+                disabled={loading}
+              >
+                {loading ? 'Verifying...' : 'Authenticate'}
+                {!loading && <ArrowRight className="w-4 h-4" />}
+              </button>
+            </form>
           </div>
         </div>
       </div>
@@ -213,88 +190,144 @@ const AuthPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="max-w-md w-full p-6 bg-card shadow-lg rounded-xl">
-        <h2 className="text-2xl font-bold mb-4 text-center">
-          {isLogin ? 'Login' : 'Sign Up'}
-        </h2>
-        
-        {errorMsg && <p className="text-red-500 mb-3 text-center">{errorMsg}</p>}
-        
-        <form onSubmit={isLogin ? handleLogin : handleSignup}>
-          {!isLogin && (
-            <div className="grid grid-cols-2 gap-3 mb-3">
+    <div className="min-h-screen flex selection:bg-indigo-100 selection:text-indigo-900 bg-white dark:bg-slate-950 font-sans">
+      {/* Visual / Branding Side */}
+      <div className="hidden lg:flex lg:w-1/2 relative bg-indigo-950 items-center justify-center overflow-hidden">
+        {/* Abstract shapes & gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/30 via-purple-600/20 to-blue-900/40" />
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-indigo-500/20 blur-[120px] rounded-full translate-x-1/3 -translate-y-1/3 mix-blend-screen" />
+        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-purple-500/20 blur-[100px] rounded-full -translate-x-1/4 translate-y-1/3 mix-blend-screen" />
+
+        <div className="relative z-10 p-12 max-w-xl text-center">
+          <div className="h-20 w-20 bg-white/10 border border-white/20 backdrop-blur-md rounded-3xl mx-auto flex items-center justify-center mb-10 shadow-2xl relative">
+             <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-purple-400 rounded-3xl opacity-20 blur-md"></div>
+             <Zap className="w-10 h-10 text-white relative z-10" />
+          </div>
+          <h1 className="text-5xl font-extrabold text-white tracking-tight mb-6 leading-tight">
+            Accelerate your <br/>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-purple-300 to-white">
+              growth journey.
+            </span>
+          </h1>
+          <p className="text-indigo-100/80 text-lg leading-relaxed font-light">
+            Join the platform that is radically changing how businesses manage leads, automate communications, and close deals effortlessly.
+          </p>
+        </div>
+      </div>
+
+      {/* Form Side */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center relative overflow-hidden bg-slate-50 dark:bg-slate-950">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-100/40 via-transparent to-transparent dark:from-indigo-900/20 pointer-events-none" />
+        <div className="w-full max-w-md p-8 relative z-10">
+          
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              {isLogin ? 'Welcome back' : 'Create an account'}
+            </h2>
+            <p className="mt-3 text-slate-500 dark:text-slate-400">
+              {isLogin ? 'Enter your details to access your dashboard.' : 'Get started by creating your new account now.'}
+            </p>
+          </div>
+
+          <form onSubmit={isLogin ? handleLogin : handleSignup} className="space-y-4">
+            {!isLogin && (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="relative group">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <input
+                    type="text"
+                    placeholder="First Name"
+                    className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-sm"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required={!isLogin}
+                  />
+                </div>
+                <div className="relative group">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <input
+                    type="text"
+                    placeholder="Last Name"
+                    className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-sm"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    required={!isLogin}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="relative group">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
               <input
-                type="text"
-                placeholder="First Name"
-                className="w-full p-3 border rounded-lg"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                required={!isLogin}
-              />
-              <input
-                type="text"
-                placeholder="Last Name"
-                className="w-full p-3 border rounded-lg"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                required={!isLogin}
+                type="email"
+                placeholder="Email address"
+                className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-sm"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
-          )}
-          
-          <input
-            type="email"
-            placeholder="Email"
-            className="w-full p-3 mb-3 border rounded-lg"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          
-          <input
-            type="password"
-            placeholder="Password"
-            className="w-full p-3 mb-3 border rounded-lg"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          
-          {!isLogin && (
-            <input
-              type="password"
-              placeholder="Confirm Password"
-              className="w-full p-3 mb-4 border rounded-lg"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required={!isLogin}
-            />
-          )}
-          
-          <button
-            type="submit"
-            className="w-full bg-primary text-primary-foreground py-3 rounded-lg hover:bg-primary/90 mb-4"
-            disabled={loading}
-          >
-            {loading 
-              ? (isLogin ? 'Logging in...' : 'Signing up...') 
-              : (isLogin ? 'Login' : 'Sign Up')
-            }
-          </button>
-        </form>
-        
-        <div className="text-center">
-          <p className="text-sm text-muted-foreground">
-            {isLogin ? "Don't have an account?" : "Already have an account?"}
+            
+            <div className="relative group">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+              <input
+                type="password"
+                placeholder="Password"
+                className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-sm"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            {!isLogin && (
+              <div className="relative group">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                <input
+                  type="password"
+                  placeholder="Confirm Password"
+                  className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-sm"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required={!isLogin}
+                />
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="w-full h-12 mt-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-all shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/40 hover:-translate-y-0.5 disabled:opacity-70 disabled:pointer-events-none disabled:hover:-translate-y-0 flex items-center justify-center gap-2"
+              disabled={loading}
+            >
+              {loading 
+                ? (isLogin ? 'Signing in...' : 'Creating account...') 
+                : (isLogin ? 'Sign in to account' : 'Create account')
+              }
+            </button>
+          </form>
+
+          <div className="mt-8 relative">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <div className="w-full border-t border-slate-200 dark:border-slate-800" />
+            </div>
+            <div className="relative flex justify-center text-sm font-medium leading-6">
+              <span className="bg-slate-50 dark:bg-slate-950 px-6 text-slate-500">
+                {isLogin ? "Don't have an account?" : "Already have an account?"}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-6">
             <button
               type="button"
               onClick={toggleMode}
-              className="ml-1 text-primary hover:underline"
+              className="w-full h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-medium transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950 shadow-sm"
             >
-              {isLogin ? 'Sign up' : 'Login'}
+              {isLogin ? 'Create an account' : 'Sign in instead'}
             </button>
-          </p>
+          </div>
+
         </div>
       </div>
     </div>

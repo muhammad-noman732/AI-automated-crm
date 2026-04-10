@@ -71,7 +71,6 @@ export default function GoogleMeetModern({ eventId, onMeetCreated, onMeetError, 
         throw new Error("No Meet URL");
       }
     } catch (e) {
-      console.error(e);
       setError("Meet creation failed");
       if (onMeetError) onMeetError("Meet fail");
     }

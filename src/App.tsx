@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -24,7 +25,6 @@ const AuthMFA = () => {
   const [code, setCode] = useState('');
   const [factorId, setFactorId] = useState('');
   const [challengeId, setChallengeId] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { signOut } = useAuth();
 
@@ -35,14 +35,14 @@ const AuthMFA = () => {
         const { data: factorsData, error: factorsError } = await supabase.auth.mfa.listFactors();
         
         if (factorsError) {
-          setError('Error retrieving MFA factors: ' + factorsError.message);
+          toast.error('Error retrieving MFA factors: ' + factorsError.message);
           return;
         }
 
         const totpFactors = factorsData?.totp || [];
         
         if (totpFactors.length === 0) {
-          setError('No MFA factors found.');
+          toast.error('No MFA factors found.');
           return;
         }
 
@@ -53,14 +53,14 @@ const AuthMFA = () => {
         });
 
         if (challengeError) {
-          setError('MFA Challenge failed: ' + challengeError.message);
+          toast.error('MFA Challenge failed: ' + challengeError.message);
           return;
         }
 
         setFactorId(factor.id);
         setChallengeId(challengeData.id);
       } catch (err) {
-        setError('Error setting up MFA challenge.');
+        toast.error('Error setting up MFA challenge.');
       }
     };
 
@@ -69,7 +69,6 @@ const AuthMFA = () => {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
 
     try {
@@ -80,20 +79,21 @@ const AuthMFA = () => {
       });
 
       if (error) {
-        setError('Invalid OTP: ' + error.message);
+        toast.error('Invalid OTP: ' + error.message);
         setLoading(false);
         return;
       }
 
       if (data?.session) {
+        toast.success('Successfully verified!');
         await supabase.auth.setSession(data.session);
         // The app will automatically redirect due to auth state change
       } else {
-        setError('No session returned after OTP verification.');
+        toast.error('No session returned after OTP verification.');
         setLoading(false);
       }
     } catch (err) {
-      setError('Error verifying OTP.');
+      toast.error('Error verifying OTP.');
       setLoading(false);
     }
   };
@@ -109,7 +109,6 @@ const AuthMFA = () => {
         <p className="text-sm text-muted-foreground mb-4 text-center">
           Enter the 6-digit code from your authenticator app
         </p>
-        {error && <p className="text-red-500 mb-3 text-center">{error}</p>}
         <form onSubmit={handleVerifyOtp}>
           <input
             type="text"
@@ -158,30 +157,22 @@ const AppWithMFA = () => {
       }
 
       try {
-        console.log('Checking MFA requirements for user:', user.email);
         const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         
         if (error) {
-          console.error('Error checking AAL:', error);
           // If there's an error checking MFA, assume no MFA is required
           setShowMFAScreen(false);
           setReadyToShow(true);
           return;
         }
 
-        console.log('AAL Data:', data);
-        console.log('Current Level:', data.currentLevel);
-        console.log('Next Level:', data.nextLevel);
         
         if (data.nextLevel === 'aal2' && data.nextLevel !== data.currentLevel) {
-          console.log('MFA required, showing MFA screen');
           setShowMFAScreen(true);
         } else {
-          console.log('No MFA required, showing app');
           setShowMFAScreen(false);
         }
       } catch (err) {
-        console.error('Error checking MFA:', err);
         // If there's an exception, assume no MFA is required
         setShowMFAScreen(false);
       } finally {
@@ -242,7 +233,6 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   }
   
   if (!user) {
-    console.log('No user found, redirecting to auth page');
     return <Navigate to="/auth" replace />;
   }
   
@@ -261,7 +251,6 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   }
   
   if (user) {
-    console.log('User found, redirecting to dashboard');
     return <Navigate to="/" replace />;
   }
   

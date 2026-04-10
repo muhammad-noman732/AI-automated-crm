@@ -170,7 +170,6 @@ export const useAIOperations = () => {
         throw new Error('No leads or deals found. Please create some leads or deals first before scheduling calls.');
       }
     } catch (error: any) {
-      console.error('Error checking user data:', error);
       throw new Error('Unable to verify your data. Please try again.');
     }
     
@@ -189,13 +188,10 @@ export const useAIOperations = () => {
       
       if (!res.ok) {
         const err = await res.json();
-        console.error('Schedule call error:', err);
         throw new Error(err.error || "Failed to schedule call");
       }
       
       const data = await res.json();
-      console.log('Schedule call response:', data);
-
       return {
         lead: data.target,
         contactName: data.target?.contacts ? 

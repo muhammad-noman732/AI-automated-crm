@@ -307,7 +307,6 @@ The meeting invitation has been sent to the contact's email.`,
                   window.open(meetingLink, '_blank');
                 } else {
                   // This will be handled by the GoogleMeetModern component
-                  console.log("Creating Google Meet...");
                 }
               },
             },
@@ -321,7 +320,6 @@ The meeting invitation has been sent to the contact's email.`,
 
         setMessages((prev) => [...prev, aiResponse]);
       } catch (error: any) {
-        console.error('Schedule call error:', error);
         const errorResponse: Message = {
           id: (Date.now() + 1).toString(),
           type: "ai",
@@ -501,13 +499,11 @@ Please try again or check your data.`,
                 });
               }
             } catch (parseError) {
-              console.log('Failed to parse JSON chunk:', line);
             }
           }
         }
       }
     } catch (error) {
-      console.error('Chat error:', error);
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         type: "ai",
@@ -565,10 +561,6 @@ Please try again or check your data.`,
 
             // Send email with meeting link
             if (scheduledCallData?.lead?.contacts?.email) {
-              console.log('📧 Sending email to:', scheduledCallData.lead.contacts.email);
-              console.log('📧 Meeting link:', meetLink);
-              console.log('📧 Contact name:', `${scheduledCallData.lead.contacts.first_name} ${scheduledCallData.lead.contacts.last_name}`);
-
               try {
                 const emailResponse = await fetch(
                   `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-meeting-email`,
@@ -589,10 +581,7 @@ Please try again or check your data.`,
                 );
 
                 const emailData = await emailResponse.json();
-                console.log(' Email sent successfully:', emailData);
-                console.log('📧 Email sent to:', scheduledCallData.lead.contacts.email);
               } catch (error) {
-                console.error('Failed to send email with meeting link:', error);
               }
             }
 
@@ -626,7 +615,6 @@ Please try again or check your data.`,
             });
           }}
           onMeetError={(error: string) => {
-            console.error('Google Meet creation failed:', error);
             // Update the last message to show the error
             setMessages(prev => {
               const newMessages = [...prev];
@@ -642,7 +630,6 @@ Please try again or check your data.`,
                     label: "Create Google Meet",
                     variant: "ai" as const,
                     onClick: () => {
-                      console.log("Creating Google Meet...");
                     },
                   },
                   {
