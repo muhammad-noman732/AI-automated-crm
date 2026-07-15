@@ -1,4 +1,4 @@
-import DealsKanban from "@/components/DealsKanban";
+import DealsKanban from "@/components/features/deals/DealsKanban";
 
 export default function DealsPage() {
   return (

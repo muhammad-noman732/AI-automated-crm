@@ -10,7 +10,7 @@ import { useCreateCalendarEvents, useContacts } from "@/hooks/useSupabaseQuery";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useUpdateCalendarEvent } from '@/hooks/useSupabaseQuery';
-import GoogleMeetModern from '@/components/GoogleMeetModern';
+import GoogleMeetModern from '@/components/features/calendar/GoogleMeetModern';
 
 function formatTimeRange(start: string, end: string) {
   const startDate = new Date(start);

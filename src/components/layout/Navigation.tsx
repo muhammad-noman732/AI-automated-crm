@@ -18,9 +18,10 @@ import {
   LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LogoIcon } from "@/components/landing/BrandIcons";
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Leads", href: "/leads", icon: Users },
   { name: "Deals", href: "/deals", icon: Target },
   { name: "AI Assistant", href: "/assistant", icon: Bot },
@@ -35,8 +36,8 @@ export const Navigation = () => {
   const { user, signOut } = useAuth();
 
   const isActive = (href: string) => {
-    if (href === "/") {
-      return location.pathname === "/";
+    if (href === "/dashboard") {
+      return location.pathname === "/dashboard";
     }
     return location.pathname.startsWith(href);
   };
@@ -49,12 +50,12 @@ export const Navigation = () => {
           {/* Logo */}
           <div className="flex items-center h-16 flex-shrink-0 px-4 border-b">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-r from-primary to-ai-primary rounded-lg flex items-center justify-center">
-                <Bot className="h-5 w-5 text-primary-foreground" />
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
+                <LogoIcon className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-lg font-bold">EngageFlow</h1>
-                <p className="text-xs text-muted-foreground">AI-Powered CRM</p>
+                <h1 className="text-sm font-bold tracking-tight">EngageFlow Sync</h1>
+                <p className="text-[10px] leading-none text-muted-foreground">AI-Powered CRM</p>
               </div>
             </div>
           </div>
@@ -129,10 +130,10 @@ export const Navigation = () => {
       <div className="md:hidden">
         <div className="flex items-center justify-between h-16 px-4 bg-card border-b">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-primary to-ai-primary rounded-lg flex items-center justify-center">
-              <Bot className="h-5 w-5 text-primary-foreground" />
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
+              <LogoIcon className="h-5 w-5" />
             </div>
-            <h1 className="text-lg font-bold">EngageFlow</h1>
+            <h1 className="text-sm font-bold tracking-tight">EngageFlow Sync</h1>
           </div>
           
           <div className="flex items-center gap-2">

@@ -15,11 +15,17 @@ BEGIN
   SELECT id INTO uid FROM auth.users LIMIT 1;
   
   IF uid IS NULL THEN
-    RAISE NOTICE 'No user found in auth.users! PLEASE SIGN UP IN YOUR APP FIRST before running this script.';
+    RAISE EXCEPTION 'No user found in auth.users! PLEASE CREATE A USER IN YOUR SUPABASE DASHBOARD (Authentication > Users > Add User) before running this script.';
     RETURN;
   END IF;
 
   RAISE NOTICE 'Seeding data for user ID: %', uid;
+
+  -- Clean up existing data for this user to make the script safely re-runnable
+  DELETE FROM public.calendar_events WHERE user_id = uid;
+  DELETE FROM public.deals WHERE user_id = uid;
+  DELETE FROM public.leads WHERE user_id = uid;
+  DELETE FROM public.contacts WHERE user_id = uid;
 
   -- Insert 5 demo Contacts
   INSERT INTO public.contacts (id, user_id, first_name, last_name, email, phone, company, title, contact_type) VALUES

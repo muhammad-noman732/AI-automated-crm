@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Message } from "@/components/MessageList";
+import { Message } from "./MessageList";
 import { Button } from "@/components/ui/button";
 
 export default function ThreadView({

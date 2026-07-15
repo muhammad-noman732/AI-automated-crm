@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Bot, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import GoogleMeetModern from "./GoogleMeetModern";
+import GoogleMeetModern from "../calendar/GoogleMeetModern";
 
 interface Message {
   id: string;

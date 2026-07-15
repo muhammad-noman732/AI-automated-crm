@@ -1,4 +1,4 @@
-import { AIAssistant } from "@/components/AIAssistant";
+import { AIAssistant } from "@/components/features/assistant/AIAssistant";
 
 export default function AssistantPage() {
   return (

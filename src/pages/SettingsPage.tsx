@@ -6,11 +6,11 @@ import { Switch } from "@/components/ui/switch";
 import { Settings, Database, Bot, Bell, Shield, Zap } from "lucide-react";
 import { useNotificationPreferences, useUpdateCalendarEvent, useUpdateNotificationPreferences } from "@/hooks/useSupabaseQuery";
 import { useAuth } from "@/contexts/AuthContext";
-import NotificationSettings from "@/components/NotificationSettings";
+import NotificationSettings from "@/components/features/settings/NotificationSettings";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import DownloadUserData from '@/components/DownloadUserData';
-import ConnectGmail from '@/components/ConnectGmail';
+import DownloadUserData from '@/components/features/leads/DownloadUserData';
+import ConnectGmail from '@/components/features/calendar/ConnectGmail';
 import { useAISettings } from "@/hooks/useAISettings";
 
 export default function SettingsPage() {

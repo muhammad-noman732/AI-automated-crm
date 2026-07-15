@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import MessageList, { Message } from "@/components/MessageList";
-import ThreadView from "@/components/ThreadView";
-import ConnectGmail from "@/components/ConnectGmail";
+import MessageList, { Message } from "@/components/features/messages/MessageList";
+import ThreadView from "@/components/features/messages/ThreadView";
+import ConnectGmail from "@/components/features/calendar/ConnectGmail";
 import { useContacts } from "@/hooks/useSupabaseQuery";
 import { useToast } from "@/hooks/use-toast";
 
